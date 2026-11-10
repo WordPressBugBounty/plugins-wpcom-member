@@ -3,8 +3,8 @@ Contributors: whyun
 Donate link: https://www.wpcom.cn/plugins/wpcom-member-pro.html
 Tags: 用户中心, membership
 Requires at least: 6.4.0
-Tested up to: 7.1.3
-Stable tag: 1.8.2
+Tested up to: 7.1.4
+Stable tag: 1.8.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,12 @@ WordPress用户中心插件 / User profile & membership plugin for WordPress
 == Changelog ==
 
 ### 更新记录
+
+**1.8.3** - 2026-11-10
+
+- 修复微信公众号关键词登录验证码可被无限次尝试的问题，新增失败次数限制与锁定（特别感谢 Aabideen Bangash 提交此安全问题）；
+- 优化验证码失败计数逻辑抽为公共函数，短信验证码与微信登录共用；
+- 优化`Passkey`登录方式的中文翻译为通行密钥
 
 **1.8.2** - 2026-10-19
 

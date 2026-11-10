@@ -827,14 +827,29 @@ function is_wpcom_enable_phone($compatible = false){
     return $res;
 }
 
+function wpmx_code_fail_key($scope, $id){
+    return 'wpmx_code_fail_' . $scope . '_' . md5($id);
+}
+
+function wpmx_code_too_many_failures($scope, $id, $max = 5){
+    return intval(get_transient(wpmx_code_fail_key($scope, $id))) >= $max;
+}
+
+function wpmx_code_count_failure($scope, $id, $ttl = 0){
+    $key = wpmx_code_fail_key($scope, $id);
+    set_transient($key, intval(get_transient($key)) + 1, $ttl ? intval($ttl) : wpcom_sms_code_expire());
+}
+
+function wpmx_code_clear_failures($scope, $id){
+    delete_transient(wpmx_code_fail_key($scope, $id));
+}
+
 function wpcom_check_sms_code($phone, $val){
     static $passed = [];
     $cache_key = $phone . '|' . $val;
     if( $phone && $val && isset($passed[$cache_key]) ) return true;
 
-    $fail_key = 'wpmx_sms_fail_' . $phone;
-    $fails = intval(get_transient($fail_key));
-    if($fails >= 5) return false;
+    if( wpmx_code_too_many_failures('sms', $phone, 5) ) return false;
 
     // 检查session、验证码值
     $key = 'code_'.$phone;
@@ -843,10 +858,10 @@ function wpcom_check_sms_code($phone, $val){
         // 用后即删防重放，并清空失败计数
         $passed[$cache_key] = true;
         Session::delete('', $key);
-        delete_transient($fail_key);
+        wpmx_code_clear_failures('sms', $phone);
         return true;
     }
-    set_transient($fail_key, $fails + 1, wpcom_sms_code_expire());
+    wpmx_code_count_failure('sms', $phone);
     return false;
 }
 

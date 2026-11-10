@@ -1103,7 +1103,14 @@ class Social_Login {
         if( $uuid && isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == 'xmlhttprequest' ){
             if(isset($_POST['type']) && $_POST['type'] == 3){
                 $wxcode = isset($_POST['code']) ? trim(sanitize_key(wp_unslash($_POST['code']))) : '';
-                if($wxcode === ''){
+                $fail_id = Session::session_prefix() . '|' . $uuid;
+                $client_ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
+                $max_attempts = max(1, intval(apply_filters('wpcom_wechat_login_max_attempts', 5)));
+                $max_ip_attempts = max(1, intval(apply_filters('wpcom_wechat_login_max_ip_attempts', 100)));
+                if( wpmx_code_too_many_failures('wechat_login', $fail_id, $max_attempts) || wpmx_code_too_many_failures('wechat_login_ip', $client_ip, $max_ip_attempts) ){
+                    $res['result'] = 1;
+                    $res['msg'] = '登录失败，请核对验证码输入是否正确';
+                }elseif($wxcode === ''){
                     $res['result'] = 1;
                     $res['msg'] = '请输入验证码';
                 }else{
@@ -1111,8 +1118,8 @@ class Social_Login {
                     if($data_str && $data = json_decode($data_str)){
                         Session::set('_' . $uuid, $data_str);
                         Session::delete('', '_wxcode_' . $wxcode);
+                        wpmx_code_clear_failures('wechat_login', $fail_id);
                         $res['result'] = 0;
-                        // 扫码/验证码流程桌面端未经过 action=login，在此补发 state；from 写入 Session（回调不再信任 URL 参数）
                         $state = md5(uniqid(wp_rand(), true));
                         Session::set('oauth_state_wechat2', $state);
                         Session::set('from', isset($_SERVER['HTTP_REFERER']) && preg_match('/(bind|account)/i', $_SERVER['HTTP_REFERER']) ? 'bind' : '');
@@ -1123,6 +1130,8 @@ class Social_Login {
                             Session::set('redirect_to', $redirect_to);
                         }
                     }else{
+                        wpmx_code_count_failure('wechat_login', $fail_id);
+                        wpmx_code_count_failure('wechat_login_ip', $client_ip, 15 * 60);
                         $res['result'] = 1;
                         $res['msg'] = '登录失败，请核对验证码输入是否正确';
                     }
@@ -1143,7 +1152,6 @@ class Social_Login {
                     }
 
                     $res['result'] = 0;
-                    // 扫码流程桌面端未经过 action=login，在此补发 state；from 写入 Session（回调不再信任 URL 参数）
                     $state = md5(uniqid(wp_rand(), true));
                     Session::set('oauth_state_' . $type, $state);
                     Session::set('from', isset($_SERVER['HTTP_REFERER']) && preg_match('/(bind|account)/i', $_SERVER['HTTP_REFERER']) ? 'bind' : '');

@@ -3,8 +3,8 @@ Contributors: whyun
 Donate link: https://www.wpcom.cn/plugins/wpcom-member-pro.html
 Tags: 用户中心, membership
 Requires at least: 6.4.0
-Tested up to: 7.1.4
-Stable tag: 1.8.3
+Tested up to: 7.2
+Stable tag: 1.8.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,10 @@ WordPress用户中心插件 / User profile & membership plugin for WordPress
 == Changelog ==
 
 ### 更新记录
+
+**1.8.4** - 2026-11-30
+
+- 修复session安全漏洞（特别感谢 Kuba 提交此安全问题）
 
 **1.8.3** - 2026-11-10
 

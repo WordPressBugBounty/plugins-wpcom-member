@@ -127,7 +127,7 @@ if( !class_exists( Session::class ) ) {
                 $session_prefix = isset($_SERVER['SessionPrefix']) ? $_SERVER['SessionPrefix'] : (isset($_SERVER['HTTP_SESSIONPREFIX']) ? $_SERVER['HTTP_SESSIONPREFIX'] : '');
             }
             $session_prefix = sanitize_text_field(wp_unslash($session_prefix));
-            if( $session_prefix === '' ) {
+            if( !preg_match('/^[a-f0-9]{32}$/', $session_prefix) ) {
                 $session_prefix = bin2hex( random_bytes( 16 ) );
                 @setcookie('_s_prefix', $session_prefix, time()+315360000, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), true);
             }

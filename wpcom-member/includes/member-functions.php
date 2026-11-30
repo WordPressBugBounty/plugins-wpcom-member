@@ -1139,6 +1139,8 @@ function wpcom_captcha(){
         $_str = base64_decode(strrev($_str));
         $data = json_decode(urldecode($_str), true);
         if($data && isset($data['width']) && $data['width'] && isset($data['height']) && $data['height'] && isset($data['sliderL']) && $data['sliderR']){
+            // 只保留滑块验证所需字段
+            $data = array_intersect_key($data, array_flip(['width', 'height', 'sliderL', 'sliderR', 'offset', 'page']));
             $count = Session::get('captcha_count');
             $time = current_time('U');
             if($count && $count = json_decode($count, true)){
